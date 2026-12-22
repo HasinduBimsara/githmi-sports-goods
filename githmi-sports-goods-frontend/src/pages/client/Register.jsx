@@ -35,6 +35,11 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!auth) {
+      toast.error("Firebase login is not configured for this local demo.");
+      return;
+    }
+
     setLoading(true);
     try {
       // 1. Create user in Firebase
@@ -60,6 +65,11 @@ export default function RegisterPage() {
   }
 
   const loginWithGoogle = async () => {
+    if (!auth) {
+      toast.error("Firebase login is not configured for this local demo.");
+      return;
+    }
+
     setLoading(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);

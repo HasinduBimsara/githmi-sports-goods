@@ -21,6 +21,11 @@ export default function LoginPage() {
   const redirectTo = location.state?.redirect || "/";
 
   const loginWithGoogle = async () => {
+    if (!auth) {
+      toast.error("Firebase login is not configured for this local demo.");
+      return;
+    }
+
     setLoading(true);
     try {
       const result = await signInWithPopup(auth, googleProvider);
@@ -50,9 +55,13 @@ export default function LoginPage() {
       return;
     }
 
+    if (!auth) {
+      toast.error("Firebase login is not configured for this local demo.");
+      return;
+    }
+
     setLoading(true);
     try {
-      console.log(`[Diagnostic] Firebase Project: ${auth.app.options.projectId}`);
       console.log(`[Auth] Email: "${trimmedEmail}", Password Length: ${trimmedPassword.length}`);
       const userCredential = await signInWithEmailAndPassword(auth, trimmedEmail, trimmedPassword);
       const idToken = await userCredential.user.getIdToken();
