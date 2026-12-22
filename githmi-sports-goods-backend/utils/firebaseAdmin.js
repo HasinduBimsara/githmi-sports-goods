@@ -3,7 +3,45 @@ const admin = require("firebase-admin");
 if (!admin.apps.length) {
   try {
     if (process.env.FIREBASE_SERVICE_ACCOUNT) {
-      const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+      let serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT;
+
+      try {
+        serviceAccountJson = JSON.parse(serviceAccountJson);
+      } catch {
+        let inString = false;
+        let escaped = false;
+        let normalizedJson = "";
+
+        for (const character of process.env.FIREBASE_SERVICE_ACCOUNT) {
+          if (character === "\n" || character === "\r") {
+            if (inString) {
+              normalizedJson += "\\n";
+            } else if (character === "\n") {
+              normalizedJson += character;
+            }
+            continue;
+          }
+
+          normalizedJson += character;
+
+          if (character === '"' && !escaped) {
+            inString = !inString;
+          }
+
+          if (character === "\\" && !escaped) {
+            escaped = true;
+          } else {
+            escaped = false;
+          }
+        }
+
+        serviceAccountJson = JSON.parse(normalizedJson);
+      }
+
+      const serviceAccount =
+        typeof serviceAccountJson === "string"
+          ? JSON.parse(serviceAccountJson)
+          : serviceAccountJson;
       admin.initializeApp({
         credential: admin.credential.cert(serviceAccount),
       });
